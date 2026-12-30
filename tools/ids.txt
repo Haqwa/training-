@@ -1,0 +1,9 @@
+barbell-bench-press dumbbell-incline-bench-press barbell-incline-bench-press dumbbell-bench-press smith-machine-bench-press machine-chest-press machine-pec-fly cable-pec-fly parallel-bar-dips push-up
+barbell-overhead-press dumbbell-seated-overhead-press arnold-press selectorized-overhead-press-machine dumbbell-lateral-raise cable-low-single-arm-lateral-raise machine-lateral-raise dumbbell-front-raise dumbbell-rear-delt-fly reverse-pec-deck cable-rope-face-pulls dumbbell-shrug barbell-shrug
+cable-rope-pushdown cable-bar-pushdown cable-rope-overhead-tricep-extension ez-bar-skullcrusher dumbbell-seated-overhead-tricep-extension barbell-close-grip-bench-press bench-dips dumbbell-tricep-kickback
+barbell-curl ez-bar-curl dumbbell-hammer-curl dumbbell-incline-curl machine-preacher-curl ez-bar-preacher-curl cable-bar-curl dumbbell-concentration-curl
+lat-pulldown narrow-pulldown pull-ups machine-assisted-pull-up barbell-bent-over-row machine-seated-cable-row landmine-t-bar-rows chest-supported-dumbbell-row dumbbell-single-arm-row straight-arm-lat-pulldown cable-rope-pullover barbell-deadlift back-extension
+barbell-squat smith-machine-squat dumbbell-goblet-squat machine-hack-squat machine-leg-press dumbbell-bulgarian-split-squat dumbbell-walking-lunges machine-leg-extension
+barbell-romanian-deadlift dumbbell-stiff-leg-deadlift seated-leg-curl lying-leg-curl barbell-hip-thrust glute-kickback-machine machine-hip-abduction machine-hip-adduction
+standing-calf-raise-machine machine-seated-calf-raise single-leg-standing-calf-raise
+hanging-leg-raise kneeling-cable-crunch crunches reverse-crunch bicycle-crunches front-plank-on-elbows dumbbell-russian-twist mountain-climber
