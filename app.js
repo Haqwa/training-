@@ -90,7 +90,7 @@ const movesText = (n) => count(n, 'تمرين واحد', 'تمرينين', 'تم
 /* ---------- المشغّل ---------- */
 let player = null
 try {
-  player = new ExercisePlayer($('canvas'), { data: 'data', accent: 0xc4123f, onMuscle: (m) => pickMuscle(m === muscle ? 0 : m) })
+  player = new ExercisePlayer($('canvas'), { data: 'data', accent: 0xff4a2e, onMuscle: (m) => pickMuscle(m === muscle ? 0 : m) })
   player.library.onProgress = (got, size) => { $('bar').value = size ? got / size : 1 }
 } catch (error) {
   console.error(error)
@@ -162,31 +162,46 @@ $('play').onclick = () => {
   player.playing ? player.pause() : player.play()
   $('play').textContent = player.playing ? 'وقّف' : 'شغّل'
 }
-$('speed').onchange = () => { if (player) player.speed = Number($('speed').value) }
+$('slow').onclick = () => {
+  if (!player) return
+  player.speed = player.speed === 1 ? 0.4 : 1
+  $('slow').setAttribute('aria-pressed', String(player.speed !== 1))
+}
+const step = (by) => {
+  const next = today().items[openRow + by]
+  if (!next) return
+  openRow += by
+  show(next.id)
+  draw()
+}
+$('prev').onclick = () => step(-1)
+$('next').onclick = () => step(1)
 
 /* ---------- الجدول والأسبوع ---------- */
+function choosePlan(k) {
+  db.plan = k
+  save()
+  editing = false
+  picking = null
+  openDay(day)
+}
 function drawTop() {
-  $('plans').replaceChildren(...Object.entries(PLANS).map(([k, [name, note]]) =>
-    el('button', { type: 'button', 'aria-pressed': String(k === db.plan), onclick: () => {
-      db.plan = k
-      save()
-      editing = false
-      picking = null
-      openDay(day)
-      if (k === 'mine' && location.hash !== '#library') location.hash = 'arrange'
-    } }, el('b', { textContent: name }), el('span', { textContent: note }))))
+  $('plan').replaceChildren(...Object.entries(PLANS).map(([k, [name]]) => el('option', { value: k, textContent: name, selected: k === db.plan })))
+  $('plans').replaceChildren(...Object.entries(PLANS).map(([k, [name, note]], i) =>
+    el('button', { type: 'button', 'aria-pressed': String(k === db.plan), onclick: () => { choosePlan(k); $('plans').children[i].focus() } },
+      el('b', { textContent: name }), el('span', { textContent: note }))))
+  const now = new Date()
   $('week').replaceChildren(...week().map((d, i) => {
     const [done, all] = progress(i)
     const line = el('i')
     line.style.setProperty('--w', `${all ? 100 * done / all : 0}%`)
-    return el('button', { type: 'button', className: i === new Date().getDay() ? 'now' : '', 'aria-pressed': String(i === day),
-      onclick: () => { editing = false; picking = null; openDay(i); location.hash = 'today' } },
-    WEEKDAYS[i], el('b', { textContent: DAYS[d.type][0] }), line)
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + i).getDate()
+    return el('button', { type: 'button', className: `${i === now.getDay() ? 'now ' : ''}${d.items.length ? '' : 'off'}`, 'aria-pressed': String(i === day),
+      ariaLabel: `${WEEKDAYS[i]}، ${DAYS[d.type][0]}`, onclick: () => { editing = false; picking = null; openDay(i); $('week').children[i].focus() } },
+    WEEKDAYS[i].replace(/^ال/, ''), el('b', { textContent: date }), el('small', { textContent: DAYS[d.type][0] }), line)
   }))
-  // على التلفون الأيام تنسحب، فنبيّن اليوم المختار
-  const row = $('week').getBoundingClientRect(), at = $('week').children[day].getBoundingClientRect()
-  $('week').scrollLeft += at.left + at.width / 2 - row.left - row.width / 2
 }
+$('plan').onchange = () => choosePlan($('plan').value)
 function openDay(i) {
   day = i
   const items = today().items
@@ -201,7 +216,17 @@ function drawDay() {
   const d = today()
   const [done, all] = progress(day)
   $('dayname').textContent = `${WEEKDAYS[day]}: ${DAYS[d.type][0]}`
-  $('daysum').textContent = d.items.length ? `${movesText(d.items.length)}، خلصت ${done} من ${all} مجموعة` : ''
+  $('daysum').textContent = d.items.length ? `${movesText(d.items.length)}، خلصت ${done} من ${all} مجموعة` : 'يوم راحة'
+  $('daybar').style.setProperty('--w', `${all ? 100 * done / all : 0}%`)
+  $('prev').disabled = openRow <= 0
+  $('next').disabled = openRow < 0 || openRow >= d.items.length - 1
+  $('listtitle').hidden = !d.items.length
+  const now = d.items[openRow]
+  $('sets').replaceChildren(...now ? [drawSets(now)] : [button(`زيده لتمارين ${WEEKDAYS[day]}`, () => {
+    openRow = d.items.push(makeItem(current)) - 1
+    save()
+    draw()
+  }, { className: 'main' })])
   $('edit').textContent = editing ? 'خلصت التعديل' : 'عدّل اليوم'
   $('tip').hidden = !d.items.length
   const rows = d.items.map(drawItem)
@@ -218,15 +243,14 @@ $('edit').onclick = () => { editing = !editing; draw() }
 function drawItem(x, i) {
   const done = log(day, x.id).slice(0, x.sets).filter((s) => s?.done).length
   const box = el('div', { className: `ex${i === openRow ? ' on' : ''}` },
-    el('button', { type: 'button', className: 'open', 'aria-expanded': String(i === openRow), onclick: () => {
+    el('button', { type: 'button', className: 'open', 'aria-current': String(i === openRow), onclick: () => {
       openRow = i
       draw()
       show(x.id)
       if (innerWidth <= 820) $('stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     } }, pic(x.id), el('span', {}, el('b', { textContent: MOVES[x.id][0] }), el('small', { textContent: `${setsText(x.sets)}، ${x.reps} ${x.reps.includes('ث') ? '' : 'عدات'}` })),
-    el('span', { className: 'n', textContent: done >= x.sets ? 'خلص' : done ? `${done}/${x.sets}` : '' })))
+    el('span', { className: `n${done >= x.sets ? ' ok' : ''}`, textContent: done >= x.sets ? 'خلص' : done ? `${done}/${x.sets}` : '' })))
   if (editing) return box.append(drawTools(x, i)), box
-  if (i === openRow) box.append(drawSets(x))
   return box
 }
 function drawTools(x, i) {
@@ -255,6 +279,7 @@ function drawSets(x) {
     save()
   }
   const box = el('div', { className: 'sets' })
+  box.append(el('p', { className: 'goal', textContent: `الهدف: ${setsText(x.sets)}، ${x.reps} ${timed ? '' : 'عدات'}` }))
   if (before) box.append(el('p', { className: 'last', textContent: `آخر مرة: ${before.map((s) => `${s.kg ? `${s.kg} كيلو × ` : ''}${s.reps || '؟'}`).join('، ')}` }))
   for (let n = 0; n < x.sets; n++) {
     const s = sets[n] ?? {}
@@ -271,7 +296,7 @@ function drawSets(x) {
         else stopRest()
         draw()
         $(`kg-${x.id}-${Math.min(n + 1, x.sets - 1)}`)?.closest('.set').querySelector('button').focus({ preventScroll: true })
-      }, { 'aria-pressed': String(Boolean(s.done)) })))
+      }, { ariaLabel: `${s.done ? 'تم' : 'خلصت'}، مجموعة ${n + 1}`, 'aria-pressed': String(Boolean(s.done)) })))
   }
   return box
 }
@@ -420,7 +445,6 @@ function draw() {
   const view = ['arrange', 'library', 'advise'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today'
   for (const v of ['today', 'arrange', 'library', 'advise']) $(`view-${v}`).hidden = v !== view
   for (const a of document.querySelectorAll('nav a')) a.hash === `#${view}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')
-  $('week').hidden = view !== 'today'
   if (view === 'today') drawDay()
   if (view === 'arrange') drawArrange()
   if (view === 'library') drawLibrary()
