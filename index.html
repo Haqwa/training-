@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>جدول تمريني</title>
-<meta name="claude:search" content="برنامج تمارين نادي باللهجة القطرية مع مجسم ثلاثي الأبعاد يوضح كل حركة. يختار الشخص جدول بوش بول ليق أو أبر ولور أو خمس أيام، أو يرتب جدوله بنفسه، ويسجل الأوزان والعدات. Arabic gym workout planner with 3D exercise animations, cobalt blue with coral highlights, push pull legs, upper lower, bro split.">
+<meta name="claude:search" content="برنامج تمارين نادي باللهجة القطرية مع مجسم ثلاثي الأبعاد يوضح كل حركة. يختار الشخص جدول بوش بول ليق أو أبر ولور أو خمس أيام، أو يرتب جدوله بنفسه، ويسجل الأوزان ويشوف تمارينه السابقة وتقدمه. Arabic and English gym workout planner and log with 3D exercise animations, cobalt blue with coral highlights, push pull legs, upper lower, bro split.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2456f5">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,11 +21,13 @@
     <a href="#advise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>انصحني</span></a>
     <a href="#arrange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6"/></svg><span>الجدول</span></a>
     <a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>التمارين</span></a>
+    <a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2"/></svg><span>سجلي</span></a>
   </nav>
-  <select id="plan" aria-label="نوع الجدول"></select>
+  <div id="tools"><select id="plan" aria-label="نوع الجدول"></select><button id="lang"></button></div>
 </div></header>
 
 <main class="in">
+  <p id="blocked" role="alert" hidden>التخزين مقفول في هالمتصفح، وأوزانك ما بتنحفظ. افتح الصفحة في نافذة عادية.</p>
   <section id="view-today">
     <div id="week" role="group" aria-label="أيام الأسبوع"></div>
     <div id="dayhead"><div><h2 id="dayname"></h2><p id="daysum"></p></div><button id="edit"></button><i id="daybar"></i></div>
@@ -73,6 +78,40 @@
     <input id="search" type="search" placeholder="دوّر بالعربي أو الإنجليزي" aria-label="دوّر على تمرين" autocomplete="off">
     <div id="groups" class="chips"></div>
     <div id="grid"></div>
+  </section>
+
+  <section id="view-history" hidden>
+    <h2>سجلي</h2>
+    <div id="nohistory" class="empty"><h2>للحين ما سجلت تمرين</h2><p>اكتب الوزن والعدات واضغط "خلصت"، وبيطلع لك هني كل اللي سويته.</p><a class="main" href="#today">ابدأ أول تمرين</a></div>
+    <div id="hashistory">
+      <div id="side">
+        <div class="card">
+          <div id="monthhead"><button id="before" class="sq" aria-label="الشهر اللي قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2 id="month"></h2><button id="after" class="sq" aria-label="الشهر اللي بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+          <div id="calendar"></div>
+          <div id="totals"></div>
+        </div>
+        <div class="card" id="progress">
+          <h3>تقدمك في التمرين</h3>
+          <select id="which" aria-label="اختار التمرين"></select>
+          <p id="top"></p>
+          <svg id="chart" tabindex="0" role="img" aria-labelledby="top readout"></svg>
+          <p id="readout" aria-live="polite"></p>
+        </div>
+      </div>
+      <div><h3>تمارينك السابقة</h3><div id="past"></div></div>
+    </div>
+    <div class="card" id="safe">
+      <h2>نسخة احتياطية</h2>
+      <p>سجلك محفوظ على هالجهاز بس. خذ نسخة كل فترة، أو انقلها لتلفون ثاني.</p>
+      <div class="chips"><button id="backup" class="main">احفظ نسخة</button><button id="copy">انسخ النسخة</button></div>
+      <details><summary>رجّع نسخة</summary>
+        <p>الرجوع يزيد التمارين الناقصة، ويبدّل جدولك بالجدول اللي في النسخة.</p>
+        <label class="filebtn">اختار ملف<input id="file" type="file" accept=".json,application/json"></label>
+        <textarea id="pasted" rows="3" aria-label="الصق النسخة هني" placeholder="الصق النسخة هني"></textarea>
+        <button id="paste">رجّع من النص</button>
+      </details>
+      <p id="said" role="status"></p>
+    </div>
   </section>
 </main>
 <footer><div class="in">المجسمات والحركات من <a href="https://github.com/cihataykas/talktofit-3d-exercises">TalktoFit 3D Exercises</a>، والأجهزة من <a href="https://github.com/devteamdrew/gym3d">gym3d</a>، برخصة MIT. أوزانك وجدولك محفوظة على هالجهاز بس.</div></footer>
