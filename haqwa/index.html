@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Haqwa gym exercises</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="جدول تمرين على مقاسك، وكل تمرين تشوف حركته 3D. سجل أوزانك وتابع تقدمك.">
+<meta name="theme-color" content="#0a0b0f">
+<meta property="og:title" content="Haqwa gym exercises">
+<meta property="og:description" content="جدول تمرين على مقاسك، وكل تمرين تشوف حركته 3D.">
+<meta property="og:image" content="https://haqwa.github.io/training-/haqwa/icon.png">
+<meta name="apple-mobile-web-app-title" content="Haqwa gym">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="stage" hidden>
+    <canvas id="canvas" aria-label="3D"></canvas>
+    <div id="over"></div>
+    <div id="load" role="status"><span id="loadtext"></span><progress id="bar" max="1" value="0"></progress></div>
+  </section>
+  <main id="view"></main>
+  <div id="rest" hidden></div>
+  <nav id="nav" hidden></nav>
+</div>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status"></div>
+<noscript>فعّل JavaScript عشان يشتغل التطبيق.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

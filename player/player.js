@@ -47,7 +47,7 @@ export class ExercisePlayer {
     constructor(canvas, options) {
         this.canvas = canvas;
         this.options = options;
-        this.library = new Library(options.data.replace(/\/$/, ''));
+        this.library = new Library(options.data);
         this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         this.renderer.setPixelRatio(Math.min(2, devicePixelRatio));
         this.setColors(options.accent ?? 0xff5a4e, options.background ?? null);

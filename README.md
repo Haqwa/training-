@@ -29,3 +29,10 @@ python3 -m http.server 8000
 ## المصادر
 
 الحركات والمجسمات من [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) (MIT، `player/LICENSE.txt`)، والأجهزة من [gym3d](https://github.com/devteamdrew/gym3d) (MIT، `data/gym3d-LICENSE.txt`)، و[three.js](https://threejs.org) (MIT).
+
+## Haqwa gym exercises
+
+التطبيق الثاني، في مجلد `haqwa`، ورابطه https://haqwa.github.io/training-/haqwa/. يستخدم المجسمات من `data` ويزيد عليها من `haqwa/data`.
+
+- `data.js`: التمارين والتقسيمات والبدايل. `plan.js`: بناء الجدول واقتراح الوزن. `store.js`: الحفظ والنسخة الاحتياطية. `app.js`: الشاشات. `sw.js`: التشغيل بدون نت.
+- تجهيز الملفات: `python3 tools/pack.py <مسار المستودع الأصلي> haqwa`، وبعدها غيّر الرقم في أول `sw.js`.

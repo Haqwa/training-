@@ -45,12 +45,19 @@ export class Library {
     /** Called with the bytes received and expected while packs download. */
     onProgress = null;
     busy = new Map();
-    constructor(base) {
-        this.base = base;
-        this.index = fetch(`${base}/index.json`).then((r) => {
+    /** `bases` is one data folder, or several that add to each other. The first has the skins. */
+    constructor(bases) {
+        const all = [bases].flat();
+        this.base = all[0];
+        this.index = Promise.all(all.map(async (base) => {
+            const r = await fetch(`${base}/index.json`);
             if (!r.ok) throw new Error(`${r.status} for index.json`);
-            return r.json();
-        });
+            const index = await r.json();
+            return { ...index, from: Object.fromEntries(Object.keys(index.sizes).map((name) => [name, base])) };
+        })).then((list) => ({
+            exercises: list.flatMap((i) => i.exercises),
+            ...Object.fromEntries(['files', 'heads', 'sizes', 'from'].map((k) => [k, Object.assign({}, ...list.map((i) => i[k]))])),
+        }));
     }
     pack(name, size) {
         let bytes = this.packs.get(name);
@@ -59,7 +66,7 @@ export class Library {
             bytes.catch(() => this.packs.delete(name));
             this.packs.set(name, bytes);
             // Clips are large: keep only the last few packs of them.
-            const clips = [...this.packs.keys()].filter((k) => k.startsWith('clips-'));
+            const clips = [...this.packs.keys()].filter((k) => k.includes('clips-'));
             if (clips.length > 8) this.packs.delete(clips[0]);
         }
         return bytes;
@@ -69,7 +76,7 @@ export class Library {
         this.busy.set(name, seen);
         this.report();
         try {
-            const response = await fetch(`${this.base}/${name}.bin`);
+            const response = await fetch(`${(await this.index).from[name]}/${name}.bin`);
             if (!response.ok) throw new Error(`${response.status} for ${name}`);
             const all = new Uint8Array(size);
             const reader = response.body.getReader();
